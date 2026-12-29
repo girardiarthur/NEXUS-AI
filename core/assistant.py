@@ -1,6 +1,8 @@
 import os
-from config.settings import NOME_PADRAO, PERSONALIDADE
+from config.settings import PERSONALIDADE
 from core.personality import criar_prompt
+from core.ai import gerar_resposta
+from core.memory import salvar_mensagem, carregar_historico, carregar_memorias
 
 class Assistant:
 
@@ -8,11 +10,13 @@ class Assistant:
         self.name = name
         self.personalidade = PERSONALIDADE
         self.prompt = criar_prompt(self.name)
+        self.historico = carregar_historico()[-10:]
+        self.memorias = carregar_memorias()
 
     def iniciar(self):
         print(f"{self.name}: Sistema iniciado.")
-        print(f"Estilo: {self.personalidade['estilo']}")
-        print(f"Tom: {self.personalidade['tom']}")
+        print(f"Digite uma mensagem.")
+
         
         while True:
             mensagem = input("Você: ")
@@ -41,26 +45,44 @@ class Assistant:
 
     def limpar_terminal(self):
         os.system("clear")
+        
+        
     def responder(self, mensagem):
+        contexto_memorias = ""
 
-        mensagem = mensagem.lower().strip()
+        if self.memorias:
+            contexto_memorias = "\n\nInformações importantes sobre o usuário:\n"
 
-        if mensagem in ["oi", "olá", "ola"]:
+            for categoria, informacao in self.memorias:
+                contexto_memorias += f"- {categoria}: {informacao}\n"
 
-            if self.personalidade["humor"]:
-                return "E aí! Como posso ajudar? 😎"
+        resultado = gerar_resposta(
+            self.prompt + contexto_memorias,
+            self.historico,
+            mensagem
+        )
 
-            else:
-                return "Olá! Como posso ajudar?"
+        resposta = resultado["texto"]
 
-        elif "tudo bem" in mensagem:
-            return "Tudo funcionando por aqui! E você?"
+        salvar_mensagem("user", mensagem)
+        salvar_mensagem("assistant", resposta)
 
-        elif "seu nome" in mensagem:
-            return f"Meu nome é {self.name}."
+        self.historico.append({
+            "role": "user",
+            "content": mensagem
+        })
 
-        elif "quem é você" in mensagem:
-            return "Sou um assistente virtual em desenvolvimento!"
+        self.historico.append({
+            "role": "assistant",
+            "content": resposta
+        })
+        
+        self.historico = self.historico[-10:]
 
-        else:
-            return "Ainda não sei responder isso. Estou aprendendo!"
+        print("\n===== USO DE TOKENS =====")
+        print(f"Entrada: {resultado['tokens_entrada']}")
+        print(f"Saída: {resultado['tokens_saida']}")
+        print(f"Total: {resultado['tokens_total']}")
+        print("=========================\n")
+
+        return resposta

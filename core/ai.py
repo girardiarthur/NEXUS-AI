@@ -15,20 +15,30 @@ if not api_key:
 client = Groq(api_key=api_key)
 
 
-def gerar_resposta(prompt, mensagem):
+def gerar_resposta(prompt, historico, mensagem):
+
+    mensagens = [
+        {
+            "role": "system",
+            "content": prompt
+        }
+    ]
+
+    mensagens.extend(historico)
+
+    mensagens.append({
+        "role": "user",
+        "content": mensagem
+    })
 
     resposta = client.chat.completions.create(
         model="openai/gpt-oss-20b",
-        messages=[
-            {
-                "role": "system",
-                "content": prompt
-            },
-            {
-                "role": "user",
-                "content": mensagem
-            }
-        ]
+        messages=mensagens
     )
-
-    return resposta.choices[0].message.content
+    
+    return {
+        "texto": resposta.choices[0].message.content,
+        "tokens_entrada": resposta.usage.prompt_tokens,
+        "tokens_saida": resposta.usage.completion_tokens,
+        "tokens_total": resposta.usage.total_tokens
+    }
