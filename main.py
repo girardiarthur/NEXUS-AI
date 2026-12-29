@@ -2,6 +2,9 @@
 from core.assistant import Assistant
 from config.settings import NOME_PADRAO
 from core.memory import inicializar_banco
+from core.mascote import mostrar_mascote
+
+mostrar_mascote()
 
 inicializar_banco()
 
@@ -12,3 +15,4 @@ if not nome:
 
 nexus = Assistant(nome)
 nexus.iniciar()
+
