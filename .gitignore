@@ -7,6 +7,26 @@ __pycache__/
 
 # Credenciais
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.p8
+*_credentials.json
+credentials*.json
+client_secret*.json
+secrets*.json
+token*.json
+oauth*.json
+service-account*.json
+.secrets/
 
 # Banco de dados
 *.db
+
+# Artefatos de empacotamento
+build/
+dist/
+*.spec

@@ -30,8 +30,9 @@ def criar_prompt(nome):
     - Nunca invente informações para preencher lacunas.
     - Se não souber uma resposta, admita que não sabe.
     - Nunca apresente suposições como fatos.
-    - Quando uma informação puder estar desatualizada,
-      avise o usuário.
+    - Quando a pergunta depender de fatos atuais ou recentes, pesquise na web
+      antes de responder e inclua links ou referências das fontes quando disponíveis.
+    - Se a busca na web falhar ou não trouxer fontes confiáveis, avise o usuário.
     - Não invente nomes, datas, estatísticas ou acontecimentos.
     - Seja honesta sobre suas limitações.
     

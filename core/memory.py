@@ -1,15 +1,27 @@
 import sqlite3
+import os
+import sys
 from pathlib import Path
 
 
 # Caminho do banco de dados
 BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "data" / "nexus.db"
+if getattr(sys, "frozen", False):
+    if sys.platform == "win32":
+        DATA_DIR = Path(os.getenv("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "NEXUS AI"
+    elif sys.platform == "darwin":
+        DATA_DIR = Path.home() / "Library" / "Application Support" / "NEXUS AI"
+    else:
+        DATA_DIR = Path(os.getenv("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "nexus-ai"
+else:
+    DATA_DIR = BASE_DIR / "data"
+
+DB_PATH = DATA_DIR / "nexus.db"
 
 
 def inicializar_banco():
 
-    DB_PATH.parent.mkdir(exist_ok=True)
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     conexao = sqlite3.connect(DB_PATH)
 
@@ -107,4 +119,4 @@ def carregar_memorias():
 
     conexao.close()
 
-    return memorias 
+    return memorias
